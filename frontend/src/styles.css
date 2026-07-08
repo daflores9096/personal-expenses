@@ -295,6 +295,35 @@ body {
   .bottom-item.active {
     color: var(--primary);
   }
+
+  .pendientes {
+    padding: 0.75rem 0 0.75rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .pendientes-titulo {
+    margin-bottom: 0.6rem;
+    padding-right: 1rem;
+  }
+
+  .pendientes-lista {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 0.65rem;
+    padding-right: 1rem;
+    padding-bottom: 0.25rem;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+  }
+
+  .pendiente-chip {
+    flex-shrink: 0;
+    min-width: 148px;
+    max-width: 200px;
+    scroll-snap-align: start;
+  }
 }
 
 .toolbar {
