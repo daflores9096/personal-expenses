@@ -11,7 +11,7 @@ import {
 } from '../utils.js';
 import MiniLineChart from './MiniLineChart.jsx';
 
-export default function InicioView() {
+export default function InicioView({ onVerGastosCategoria }) {
   const [gastos, setGastos] = useState([]);
   const [ingresos, setIngresos] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -70,12 +70,18 @@ export default function InicioView() {
   const porCategoria = useMemo(() => {
     const mapa = new Map();
     for (const g of gastosPeriodo) {
-      const nombre = g.categoria_nombre || 'Sin categoría';
-      mapa.set(nombre, (mapa.get(nombre) || 0) + Number(g.monto));
+      const id = g.categoria_id;
+      if (!mapa.has(id)) {
+        mapa.set(id, {
+          id,
+          nombre: g.categoria_nombre || 'Sin categoría',
+          monto: 0,
+        });
+      }
+      const item = mapa.get(id);
+      item.monto += Number(g.monto);
     }
-    return [...mapa.entries()]
-      .map(([nombre, monto]) => ({ nombre, monto }))
-      .sort((a, b) => b.monto - a.monto);
+    return [...mapa.values()].sort((a, b) => b.monto - a.monto);
   }, [gastosPeriodo]);
 
   const maxCategoria = porCategoria.length ? porCategoria[0].monto : 0;
@@ -148,7 +154,13 @@ export default function InicioView() {
           ) : (
             <div className="cat-lista">
               {porCategoria.map((c) => (
-                <div className="cat-fila" key={c.nombre}>
+                <button
+                  type="button"
+                  className="cat-fila cat-fila-btn"
+                  key={c.id}
+                  onClick={() => onVerGastosCategoria?.(c.id)}
+                  title={`Ver gastos de ${c.nombre}`}
+                >
                   <div className="cat-top">
                     <span>{c.nombre}</span>
                     <strong>{formatMoney(c.monto)}</strong>
@@ -159,7 +171,7 @@ export default function InicioView() {
                       style={{ width: `${maxCategoria ? (c.monto / maxCategoria) * 100 : 0}%` }}
                     />
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           )}

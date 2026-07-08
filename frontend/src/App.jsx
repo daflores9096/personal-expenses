@@ -26,6 +26,7 @@ export default function App() {
   const { usuario, esAdmin, cargando: cargandoAuth, logout } = useAuth();
   const [seccion, setSeccion] = useState('inicio');
   const [sidebarAbierto, setSidebarAbierto] = useState(false);
+  const [filtroGastosNav, setFiltroGastosNav] = useState(null);
 
   const [categorias, setCategorias] = useState([]);
   const [gastos, setGastos] = useState([]);
@@ -38,6 +39,18 @@ export default function App() {
 
   const cargarGastos = useCallback(async () => {
     setGastos(await api.listarGastos());
+  }, []);
+
+  const seleccionarSeccion = useCallback((id) => {
+    setSeccion(id);
+    if (id === 'gastos') {
+      setFiltroGastosNav({ clear: true, ts: Date.now() });
+    }
+  }, []);
+
+  const verGastosPorCategoria = useCallback((categoriaId) => {
+    setFiltroGastosNav({ categoriaId: String(categoriaId), ts: Date.now() });
+    setSeccion('gastos');
   }, []);
 
   useEffect(() => {
@@ -78,7 +91,7 @@ export default function App() {
     }
     switch (seccionEfectiva) {
       case 'inicio':
-        return <InicioView />;
+        return <InicioView onVerGastosCategoria={verGastosPorCategoria} />;
       case 'categorias':
         return (
           <CategoriasView
@@ -98,7 +111,12 @@ export default function App() {
       case 'gastos':
       default:
         return (
-          <GastosView gastos={gastos} categorias={categorias} recargar={cargarGastos} />
+          <GastosView
+            gastos={gastos}
+            categorias={categorias}
+            recargar={cargarGastos}
+            filtroGastosNav={filtroGastosNav}
+          />
         );
     }
   };
@@ -107,7 +125,7 @@ export default function App() {
     <div className="layout">
       <Sidebar
         activo={seccionEfectiva}
-        onSelect={setSeccion}
+        onSelect={seleccionarSeccion}
         abierto={sidebarAbierto}
         onCerrar={() => setSidebarAbierto(false)}
       />
@@ -128,7 +146,7 @@ export default function App() {
 
       <BottomNav
         activo={seccionEfectiva}
-        onSelect={setSeccion}
+        onSelect={seleccionarSeccion}
         onAbrirMenu={() => setSidebarAbierto(true)}
       />
     </div>

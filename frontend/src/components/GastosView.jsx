@@ -10,7 +10,7 @@ import DetalleModal from './DetalleModal.jsx';
 import PeriodoIndicador from './PeriodoIndicador.jsx';
 import Paginacion from './Paginacion.jsx';
 
-export default function GastosView({ gastos, categorias, recargar }) {
+export default function GastosView({ gastos, categorias, recargar, filtroGastosNav }) {
   const { desde, hasta } = usePeriodo();
   const [mostrarForm, setMostrarForm] = useState(false);
   const [editando, setEditando] = useState(null);
@@ -57,6 +57,16 @@ export default function GastosView({ gastos, categorias, recargar }) {
   useEffect(() => {
     setPagina(1);
   }, [busqueda, filtroCategoria, filasPorPagina, desde, hasta, ordenCampo, ordenDir]);
+
+  useEffect(() => {
+    if (!filtroGastosNav) return;
+    if (filtroGastosNav.clear) {
+      setFiltroCategoria('');
+    } else if (filtroGastosNav.categoriaId) {
+      setFiltroCategoria(filtroGastosNav.categoriaId);
+    }
+    setPagina(1);
+  }, [filtroGastosNav?.ts]);
 
   const pendientes = useMemo(
     () => gastosFijos.filter((gf) => !gf.pagado_actual),
