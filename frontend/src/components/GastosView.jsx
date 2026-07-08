@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api.js';
 import { usePeriodo } from '../periodo.jsx';
 import { enRango, formatFecha, formatMoney } from '../utils.js';
@@ -26,6 +26,10 @@ export default function GastosView({ gastos, categorias, recargar, filtroGastosN
   const [viendo, setViendo] = useState(null);
   const [ordenCampo, setOrdenCampo] = useState('fecha');
   const [ordenDir, setOrdenDir] = useState('desc');
+  const listaPendientesRef = useRef(null);
+  const [puedeScrollIzq, setPuedeScrollIzq] = useState(false);
+  const [puedeScrollDer, setPuedeScrollDer] = useState(false);
+  const [hayOverflowPendientes, setHayOverflowPendientes] = useState(false);
 
   const alternarOrden = (campo) => {
     if (ordenCampo === campo) {
@@ -72,6 +76,28 @@ export default function GastosView({ gastos, categorias, recargar, filtroGastosN
     () => gastosFijos.filter((gf) => !gf.pagado_actual),
     [gastosFijos]
   );
+
+  const actualizarScrollPendientes = useCallback(() => {
+    const el = listaPendientesRef.current;
+    if (!el) return;
+    const overflow = el.scrollWidth > el.clientWidth + 1;
+    setHayOverflowPendientes(overflow);
+    setPuedeScrollIzq(el.scrollLeft > 1);
+    setPuedeScrollDer(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+  }, []);
+
+  useEffect(() => {
+    actualizarScrollPendientes();
+    window.addEventListener('resize', actualizarScrollPendientes);
+    return () => window.removeEventListener('resize', actualizarScrollPendientes);
+  }, [pendientes, actualizarScrollPendientes]);
+
+  const scrollPendientes = (direccion) => {
+    const el = listaPendientesRef.current;
+    if (!el) return;
+    const paso = Math.min(220, el.clientWidth * 0.85);
+    el.scrollBy({ left: paso * direccion, behavior: 'smooth' });
+  };
 
   const trasPagar = useCallback(async () => {
     await Promise.all([recargar(), cargarGastosFijos()]);
@@ -239,8 +265,36 @@ export default function GastosView({ gastos, categorias, recargar, filtroGastosN
 
       {pendientes.length > 0 && (
         <div className="pendientes">
-          <h3 className="pendientes-titulo">Gastos fijos pendientes</h3>
-          <div className="pendientes-lista">
+          <div className="pendientes-header">
+            <h3 className="pendientes-titulo">Gastos fijos pendientes</h3>
+            {hayOverflowPendientes && (
+              <div className="pendientes-flechas">
+                <button
+                  type="button"
+                  className="pendientes-flecha"
+                  disabled={!puedeScrollIzq}
+                  onClick={() => scrollPendientes(-1)}
+                  aria-label="Ver pagos anteriores"
+                >
+                  ‹
+                </button>
+                <button
+                  type="button"
+                  className="pendientes-flecha"
+                  disabled={!puedeScrollDer}
+                  onClick={() => scrollPendientes(1)}
+                  aria-label="Ver más pagos"
+                >
+                  ›
+                </button>
+              </div>
+            )}
+          </div>
+          <div
+            className="pendientes-lista"
+            ref={listaPendientesRef}
+            onScroll={actualizarScrollPendientes}
+          >
             {pendientes.map((gf) => (
               <button
                 key={gf.id}

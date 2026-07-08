@@ -295,35 +295,6 @@ body {
   .bottom-item.active {
     color: var(--primary);
   }
-
-  .pendientes {
-    padding: 0.75rem 0 0.75rem 1rem;
-    margin-bottom: 1rem;
-  }
-
-  .pendientes-titulo {
-    margin-bottom: 0.6rem;
-    padding-right: 1rem;
-  }
-
-  .pendientes-lista {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
-    gap: 0.65rem;
-    padding-right: 1rem;
-    padding-bottom: 0.25rem;
-    -webkit-overflow-scrolling: touch;
-    scroll-snap-type: x proximity;
-    scrollbar-width: thin;
-  }
-
-  .pendiente-chip {
-    flex-shrink: 0;
-    min-width: 148px;
-    max-width: 200px;
-    scroll-snap-align: start;
-  }
 }
 
 .toolbar {
@@ -634,9 +605,50 @@ body {
 }
 
 .pendientes-titulo {
-  margin: 0 0 0.75rem;
+  margin: 0;
   font-size: 1rem;
   color: var(--text-muted);
+}
+
+.pendientes-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.pendientes-flechas {
+  display: none;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.pendientes-flecha {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  line-height: 1;
+  padding: 0;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.pendientes-flecha:not(:disabled):hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.pendientes-flecha:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .pendientes-lista {
@@ -681,6 +693,45 @@ body {
   font-size: 0.9rem;
   color: var(--amber);
   font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .pendientes {
+    padding: 0.75rem 0 0.75rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .pendientes-header {
+    margin-bottom: 0.65rem;
+    padding-right: 1rem;
+  }
+
+  .pendientes-flechas {
+    display: flex;
+  }
+
+  .pendientes-lista {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(148px, 200px);
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 2rem;
+    padding-right: 1rem;
+    padding-bottom: 0.25rem;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .pendientes-lista::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pendiente-chip {
+    scroll-snap-align: start;
+  }
 }
 
 /* ===================== Modal registrar pago ===================== */
