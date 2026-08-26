@@ -27,9 +27,10 @@ class Auth
     }
 
     /**
-     * Genera un token para un usuario. Vigencia por defecto: 7 días.
+     * Genera un token para un usuario. Vigencia por defecto: 8 horas (tope de sesión activa).
+     * El frontend cierra la sesión tras 1 h de inactividad o al cerrar el navegador.
      */
-    public static function generarToken(array $usuario, int $duracionSegundos = 604800): string
+    public static function generarToken(array $usuario, int $duracionSegundos = 28800): string
     {
         $header = ['typ' => 'JWT', 'alg' => 'HS256'];
         $payload = [

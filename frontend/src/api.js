@@ -3,11 +3,34 @@
 
 const BASE = '/api';
 const TOKEN_KEY = 'gastos_token';
+const LAST_ACTIVITY_KEY = 'gastos_last_activity';
+
+/** 1 hora de inactividad antes de cerrar sesión. */
+export const SESSION_TIMEOUT_MS = 60 * 60 * 1000;
 
 export const tokenStore = {
-  get: () => localStorage.getItem(TOKEN_KEY),
-  set: (token) => localStorage.setItem(TOKEN_KEY, token),
-  clear: () => localStorage.removeItem(TOKEN_KEY),
+  get: () => sessionStorage.getItem(TOKEN_KEY),
+  set: (token) => {
+    sessionStorage.setItem(TOKEN_KEY, token);
+    tokenStore.touchActivity();
+  },
+  clear: () => {
+    sessionStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(LAST_ACTIVITY_KEY);
+    // Limpia tokens antiguos en localStorage (migración).
+    try {
+      localStorage.removeItem(TOKEN_KEY);
+    } catch {
+      // ignore
+    }
+  },
+  touchActivity: () => sessionStorage.setItem(LAST_ACTIVITY_KEY, String(Date.now())),
+  getLastActivity: () => Number(sessionStorage.getItem(LAST_ACTIVITY_KEY)) || 0,
+  isInactiveExpired: () => {
+    const last = Number(sessionStorage.getItem(LAST_ACTIVITY_KEY));
+    if (!last) return false;
+    return Date.now() - last > SESSION_TIMEOUT_MS;
+  },
 };
 
 // Callback que se dispara cuando la API responde 401 (sesión inválida/expirada).
@@ -45,6 +68,10 @@ async function request(path, options = {}) {
     error.campos = data?.campos;
     error.status = res.status;
     throw error;
+  }
+
+  if (token) {
+    tokenStore.touchActivity();
   }
 
   return data;
