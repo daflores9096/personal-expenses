@@ -152,6 +152,60 @@ $pdo->exec(
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
 );
 
+// Tablas de ahorros USD (origenes y movimientos).
+$pdo->exec(
+    "CREATE TABLE IF NOT EXISTS ahorros_origenes (
+        id          INT AUTO_INCREMENT PRIMARY KEY,
+        nombre      VARCHAR(100) NOT NULL,
+        tipo        ENUM('digital','fisico') NOT NULL,
+        activo      TINYINT(1) NOT NULL DEFAULT 1,
+        created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE KEY uq_ahorros_origenes_nombre (nombre)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+);
+
+$pdo->exec(
+    "CREATE TABLE IF NOT EXISTS ahorros_movimientos (
+        id          INT AUTO_INCREMENT PRIMARY KEY,
+        fecha       DATE NOT NULL,
+        tipo        ENUM('ingreso','egreso') NOT NULL,
+        titulo      VARCHAR(150) NOT NULL,
+        detalle     TEXT NULL,
+        monto       DECIMAL(12,2) NOT NULL,
+        origen_id   INT NOT NULL,
+        usuario_id  INT NULL,
+        created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT fk_ahorros_mov_origen
+            FOREIGN KEY (origen_id) REFERENCES ahorros_origenes(id)
+            ON DELETE RESTRICT ON UPDATE CASCADE,
+        CONSTRAINT fk_ahorros_mov_usuario
+            FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+            ON DELETE SET NULL ON UPDATE CASCADE,
+        KEY idx_ahorros_mov_fecha (fecha),
+        KEY idx_ahorros_mov_tipo (tipo),
+        KEY idx_ahorros_mov_origen (origen_id),
+        KEY idx_ahorros_mov_usuario (usuario_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+);
+
+$origenesDefault = [
+    ['Payoneer', 'digital'],
+    ['AirTM', 'digital'],
+    ['Wise', 'digital'],
+    ['PayPal', 'digital'],
+    ['Binance', 'digital'],
+    ['Zinli', 'digital'],
+    ['Efectivo USD', 'fisico'],
+    ['Otro digital', 'digital'],
+    ['Otro físico', 'fisico'],
+];
+$insertOrigen = $pdo->prepare(
+    'INSERT IGNORE INTO ahorros_origenes (nombre, tipo) VALUES (?, ?)'
+);
+foreach ($origenesDefault as [$nombre, $tipo]) {
+    $insertOrigen->execute([$nombre, $tipo]);
+}
+
 // Usuario admin inicial.
 $stmt = $pdo->prepare('SELECT id FROM usuarios WHERE username = ?');
 $stmt->execute([$adminUser]);

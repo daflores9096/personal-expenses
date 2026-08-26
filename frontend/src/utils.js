@@ -8,6 +8,14 @@ export function formatMoney(monto) {
   });
 }
 
+export function formatUsd(monto) {
+  const num = Number(monto) || 0;
+  return `$ ${num.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
 export function formatFecha(fecha) {
   if (!fecha) return '';
   // fecha viene como 'YYYY-MM-DD'

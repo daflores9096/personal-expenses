@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Auth;
 use App\Response;
+use App\Controllers\AhorroMovimientoController;
+use App\Controllers\AhorroOrigenController;
 use App\Controllers\AuthController;
 use App\Controllers\CategoriaController;
 use App\Controllers\GastoController;
@@ -157,6 +159,35 @@ switch ($recurso) {
     case 'ingresos':
         Auth::requireAuth();
         $controller = new IngresoController();
+        if ($id === null) {
+            match ($method) {
+                'GET'  => $controller->index(),
+                'POST' => $controller->store(),
+                default => Response::error('Método no permitido', 405),
+            };
+        } else {
+            match ($method) {
+                'GET'    => $controller->show($id),
+                'PUT'    => $controller->update($id),
+                'DELETE' => $controller->destroy($id),
+                default  => Response::error('Método no permitido', 405),
+            };
+        }
+        break;
+
+    case 'ahorros-origenes':
+        Auth::requireAuth();
+        $controller = new AhorroOrigenController();
+        if ($method === 'GET' && $id === null) {
+            $controller->index();
+        } else {
+            Response::error('Método no permitido', 405);
+        }
+        break;
+
+    case 'ahorros-movimientos':
+        Auth::requireAuth();
+        $controller = new AhorroMovimientoController();
         if ($id === null) {
             match ($method) {
                 'GET'  => $controller->index(),

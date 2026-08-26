@@ -11,11 +11,13 @@ import GastosFijosView from './components/GastosFijosView.jsx';
 import CategoriasView from './components/CategoriasView.jsx';
 import UsuariosView from './components/UsuariosView.jsx';
 import RespaldosView from './components/RespaldosView.jsx';
+import AhorrosView from './components/AhorrosView.jsx';
 
 const TITULOS = {
   inicio: 'Inicio',
   gastos: 'Gastos',
   ingresos: 'Ingresos',
+  ahorros: 'Ahorros',
   'gastos-fijos': 'Gastos Fijos',
   categorias: 'Categorías',
   usuarios: 'Usuarios',
@@ -102,6 +104,8 @@ export default function App() {
         );
       case 'ingresos':
         return <IngresosView />;
+      case 'ahorros':
+        return <AhorrosView />;
       case 'gastos-fijos':
         return <GastosFijosView categorias={categorias} />;
       case 'usuarios':

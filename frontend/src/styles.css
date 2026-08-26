@@ -468,6 +468,18 @@ body {
   color: var(--green);
 }
 
+.total strong.usd {
+  color: var(--text-strong);
+}
+
+.green {
+  color: var(--green);
+}
+
+.red {
+  color: var(--danger);
+}
+
 .btn {
   background: var(--bg-card);
   color: var(--text);
@@ -1074,6 +1086,16 @@ body {
   color: #15803d;
 }
 
+.badge.ingreso {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.badge.egreso {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
 .badge.rol {
   text-transform: lowercase;
 }
@@ -1352,4 +1374,71 @@ body {
 
 .modal-body .form h3 {
   display: none;
+}
+
+/* ===================== Ahorros USD ===================== */
+.ahorros-saldos {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding-bottom: 0.35rem;
+  margin-bottom: 1rem;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.ahorros-saldos::-webkit-scrollbar {
+  display: none;
+}
+
+.ahorros-saldo-card {
+  flex: 0 0 auto;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.75rem 1rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.ahorros-saldo-card:hover,
+.ahorros-saldo-card.active {
+  border-color: var(--primary);
+  box-shadow: var(--shadow);
+}
+
+.ahorros-saldo-nombre {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text-strong);
+}
+
+.ahorros-saldo-tipo {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ahorros-saldo-monto {
+  font-size: 1rem;
+  color: var(--green);
+  margin-top: 0.15rem;
+}
+
+.ahorros-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.92rem;
+}
+
+.ahorros-resumen strong {
+  margin-left: 0.25rem;
 }

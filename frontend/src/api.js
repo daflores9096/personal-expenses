@@ -104,6 +104,16 @@ export const api = {
     request(`/ingresos/${id}`, { method: 'PUT', body: JSON.stringify(ingreso) }),
   eliminarIngreso: (id) => request(`/ingresos/${id}`, { method: 'DELETE' }),
 
+  // Ahorros USD
+  listarAhorrosOrigenes: () => request('/ahorros-origenes'),
+  listarAhorrosMovimientos: () => request('/ahorros-movimientos'),
+  crearAhorroMovimiento: (mov) =>
+    request('/ahorros-movimientos', { method: 'POST', body: JSON.stringify(mov) }),
+  actualizarAhorroMovimiento: (id, mov) =>
+    request(`/ahorros-movimientos/${id}`, { method: 'PUT', body: JSON.stringify(mov) }),
+  eliminarAhorroMovimiento: (id) =>
+    request(`/ahorros-movimientos/${id}`, { method: 'DELETE' }),
+
   // Respaldos (solo admin)
   descargarRespaldo: async () => {
     const token = tokenStore.get();
