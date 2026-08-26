@@ -12,12 +12,14 @@ import CategoriasView from './components/CategoriasView.jsx';
 import UsuariosView from './components/UsuariosView.jsx';
 import RespaldosView from './components/RespaldosView.jsx';
 import AhorrosView from './components/AhorrosView.jsx';
+import AhorrosOrigenesView from './components/AhorrosOrigenesView.jsx';
 
 const TITULOS = {
   inicio: 'Inicio',
   gastos: 'Gastos',
   ingresos: 'Ingresos',
   ahorros: 'Ahorros',
+  'ahorros-origenes': 'Orígenes de ahorro',
   'gastos-fijos': 'Gastos Fijos',
   categorias: 'Categorías',
   usuarios: 'Usuarios',
@@ -83,7 +85,7 @@ export default function App() {
   }
 
   // Evita que un appuser vea secciones de admin (defensa adicional al menú).
-  const SECCIONES_ADMIN = ['gastos-fijos', 'categorias', 'usuarios', 'respaldos'];
+  const SECCIONES_ADMIN = ['gastos-fijos', 'categorias', 'usuarios', 'respaldos', 'ahorros-origenes'];
   const seccionEfectiva =
     !esAdmin && SECCIONES_ADMIN.includes(seccion) ? 'inicio' : seccion;
 
@@ -106,6 +108,8 @@ export default function App() {
         return <IngresosView />;
       case 'ahorros':
         return <AhorrosView />;
+      case 'ahorros-origenes':
+        return <AhorrosOrigenesView />;
       case 'gastos-fijos':
         return <GastosFijosView categorias={categorias} />;
       case 'usuarios':

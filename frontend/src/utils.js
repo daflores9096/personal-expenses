@@ -50,6 +50,18 @@ export function enRango(fecha, desde, hasta) {
   return (!desde || fecha >= desde) && (!hasta || fecha <= hasta);
 }
 
+/** Saldo acumulado (ingresos − egresos) hasta antes de una fecha opcional. */
+export function saldoAhorrosHasta(movimientos, { antesDe = null, origenId = null, hasta: hastaFecha = null } = {}) {
+  let total = 0;
+  for (const m of movimientos) {
+    if (antesDe && m.fecha >= antesDe) continue;
+    if (hastaFecha && m.fecha > hastaFecha) continue;
+    if (origenId && m.origen_id !== origenId) continue;
+    total += m.tipo === 'ingreso' ? Number(m.monto) : -Number(m.monto);
+  }
+  return total;
+}
+
 export const ETIQUETAS_PERIODO = {
   'mes-actual': 'Mes actual',
   'mes-anterior': 'Mes anterior',

@@ -1433,12 +1433,58 @@ body {
 
 .ahorros-resumen {
   display: flex;
-  flex-wrap: wrap;
-  gap: 1rem 1.5rem;
+  flex-direction: column;
+  gap: 0.55rem;
   margin-bottom: 1.25rem;
   font-size: 0.92rem;
 }
 
+.ahorros-resumen-fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.ahorros-resumen-apertura {
+  padding-bottom: 0.5rem;
+  border-bottom: 1px dashed var(--border);
+  font-weight: 500;
+}
+
+.ahorros-resumen-cierre {
+  padding-top: 0.5rem;
+  margin-top: 0.25rem;
+  border-top: 1px solid var(--border);
+  font-weight: 600;
+}
+
+.ahorros-resumen-nota {
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+}
+
 .ahorros-resumen strong {
   margin-left: 0.25rem;
+}
+
+.ahorros-origenes-ayuda {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+}
+
+.fila-inactiva td {
+  opacity: 0.65;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.92rem;
+  padding-top: 1.6rem;
+}
+
+.checkbox-label input {
+  width: auto;
 }

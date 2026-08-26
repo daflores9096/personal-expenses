@@ -133,6 +133,12 @@ export const api = {
 
   // Ahorros USD
   listarAhorrosOrigenes: () => request('/ahorros-origenes'),
+  listarAhorrosOrigenesAdmin: () => request('/ahorros-origenes?todos=1'),
+  crearAhorroOrigen: (origen) =>
+    request('/ahorros-origenes', { method: 'POST', body: JSON.stringify(origen) }),
+  actualizarAhorroOrigen: (id, origen) =>
+    request(`/ahorros-origenes/${id}`, { method: 'PUT', body: JSON.stringify(origen) }),
+  eliminarAhorroOrigen: (id) => request(`/ahorros-origenes/${id}`, { method: 'DELETE' }),
   listarAhorrosMovimientos: () => request('/ahorros-movimientos'),
   crearAhorroMovimiento: (mov) =>
     request('/ahorros-movimientos', { method: 'POST', body: JSON.stringify(mov) }),

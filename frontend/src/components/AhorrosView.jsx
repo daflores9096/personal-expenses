@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api.js';
 import { usePeriodo } from '../periodo.jsx';
-import { enRango, formatFecha, formatUsd, hoyISO } from '../utils.js';
+import { enRango, formatFecha, formatUsd, hoyISO, saldoAhorrosHasta } from '../utils.js';
 import Modal from './Modal.jsx';
 import Acciones from './Acciones.jsx';
 import DetalleModal from './DetalleModal.jsx';
@@ -92,6 +92,26 @@ export default function AhorrosView() {
   const saldoTotal = useMemo(
     () => saldosPorOrigen.reduce((acc, o) => acc + o.saldo, 0),
     [saldosPorOrigen]
+  );
+
+  const origenFiltroId = filtroOrigen ? Number(filtroOrigen) : null;
+
+  const saldoMesAnterior = useMemo(
+    () =>
+      saldoAhorrosHasta(movimientos, {
+        antesDe: desde || null,
+        origenId: origenFiltroId,
+      }),
+    [movimientos, desde, origenFiltroId]
+  );
+
+  const saldoAlCierrePeriodo = useMemo(
+    () =>
+      saldoAhorrosHasta(movimientos, {
+        hasta: hasta || null,
+        origenId: origenFiltroId,
+      }),
+    [movimientos, hasta, origenFiltroId]
   );
 
   const movimientosPeriodo = useMemo(() => {
@@ -266,18 +286,28 @@ export default function AhorrosView() {
       </div>
 
       <div className="ahorros-resumen card">
-        <span>
-          Ingresos del período: <strong className="green">{formatUsd(totalesPeriodo.ingresos)}</strong>
-        </span>
-        <span>
-          Egresos del período: <strong className="red">{formatUsd(totalesPeriodo.egresos)}</strong>
-        </span>
-        <span>
-          Neto del período:{' '}
-          <strong className={totalesPeriodo.neto >= 0 ? 'green' : 'red'}>
-            {formatUsd(totalesPeriodo.neto)}
+        <div className="ahorros-resumen-fila ahorros-resumen-apertura">
+          <span>Saldo ahorros del mes anterior</span>
+          <strong className={saldoMesAnterior < 0 ? 'red' : ''}>{formatUsd(saldoMesAnterior)}</strong>
+        </div>
+        <div className="ahorros-resumen-fila">
+          <span>+ Ingresos del período</span>
+          <strong className="green">{formatUsd(totalesPeriodo.ingresos)}</strong>
+        </div>
+        <div className="ahorros-resumen-fila">
+          <span>− Egresos del período</span>
+          <strong className="red">{formatUsd(totalesPeriodo.egresos)}</strong>
+        </div>
+        <div className="ahorros-resumen-fila ahorros-resumen-cierre">
+          <span>Saldo al cierre del período</span>
+          <strong className={saldoAlCierrePeriodo < 0 ? 'red' : ''}>
+            {formatUsd(saldoAlCierrePeriodo)}
           </strong>
-        </span>
+        </div>
+        <p className="ahorros-resumen-nota muted">
+          El saldo del mes anterior se calcula automáticamente con todos los movimientos previos al
+          período seleccionado.
+        </p>
       </div>
 
       <Modal open={modalAbierto} title={tituloModal} onClose={cerrar}>

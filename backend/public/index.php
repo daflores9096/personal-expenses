@@ -176,12 +176,20 @@ switch ($recurso) {
         break;
 
     case 'ahorros-origenes':
-        Auth::requireAuth();
         $controller = new AhorroOrigenController();
-        if ($method === 'GET' && $id === null) {
-            $controller->index();
+        if ($id === null) {
+            match ($method) {
+                'GET'  => (function () use ($controller) { Auth::requireAuth(); $controller->index(); })(),
+                'POST' => (function () use ($controller) { Auth::requireAdmin(); $controller->store(); })(),
+                default => Response::error('Método no permitido', 405),
+            };
         } else {
-            Response::error('Método no permitido', 405);
+            match ($method) {
+                'GET'    => (function () use ($controller, $id) { Auth::requireAuth(); $controller->show($id); })(),
+                'PUT'    => (function () use ($controller, $id) { Auth::requireAdmin(); $controller->update($id); })(),
+                'DELETE' => (function () use ($controller, $id) { Auth::requireAdmin(); $controller->destroy($id); })(),
+                default  => Response::error('Método no permitido', 405),
+            };
         }
         break;
 
