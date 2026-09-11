@@ -105,8 +105,8 @@ export default function MovimientosView() {
     const filas = movimientosOrdenados.map((m, i) => ({
       'N°': i + 1,
       Fecha: m.fecha,
-      Tipo: m.tipo === 'gasto' ? 'Gasto' : 'Traspaso',
       'Detalle / Título': m.detalle,
+      Tipo: m.tipo === 'gasto' ? 'Gasto' : 'Traspaso',
       Monto: Number(m.monto),
     }));
 
@@ -114,8 +114,8 @@ export default function MovimientosView() {
     ws['!cols'] = [
       { wch: 5 },
       { wch: 12 },
-      { wch: 10 },
       { wch: 40 },
+      { wch: 10 },
       { wch: 12 },
     ];
 
@@ -199,12 +199,12 @@ export default function MovimientosView() {
                     Fecha <span className="th-sort-icon">{iconoOrden('fecha')}</span>
                   </button>
                 </th>
-                <th>Tipo</th>
                 <th>
                   <button type="button" className="th-sort" onClick={() => alternarOrden('detalle')}>
                     Detalle / Título <span className="th-sort-icon">{iconoOrden('detalle')}</span>
                   </button>
                 </th>
+                <th>Tipo</th>
                 <th>
                   <button type="button" className="th-sort" onClick={() => alternarOrden('monto')}>
                     Monto <span className="th-sort-icon">{iconoOrden('monto')}</span>
@@ -216,12 +216,12 @@ export default function MovimientosView() {
               {movimientosPaginados.map((m) => (
                 <tr key={`${m.tipo}-${m.id}`}>
                   <td>{formatFecha(m.fecha)}</td>
+                  <td>{m.detalle}</td>
                   <td>
                     <span className={`badge ${m.tipo === 'gasto' ? 'egreso' : 'traspaso'}`}>
                       {m.tipo === 'gasto' ? 'Gasto' : 'Traspaso'}
                     </span>
                   </td>
-                  <td>{m.detalle}</td>
                   <td className="right">{formatMoney(m.monto)}</td>
                 </tr>
               ))}
