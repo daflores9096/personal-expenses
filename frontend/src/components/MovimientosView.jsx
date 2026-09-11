@@ -1,3 +1,4 @@
+import * as XLSX from 'xlsx';
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api.js';
 import { usePeriodo } from '../periodo.jsx';
@@ -98,6 +99,33 @@ export default function MovimientosView() {
     [movimientosPeriodo]
   );
 
+  const exportarExcel = () => {
+    if (movimientosOrdenados.length === 0) return;
+
+    const filas = movimientosOrdenados.map((m, i) => ({
+      'N°': i + 1,
+      Fecha: m.fecha,
+      Tipo: m.tipo === 'gasto' ? 'Gasto' : 'Traspaso',
+      'Detalle / Título': m.detalle,
+      Monto: Number(m.monto),
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(filas);
+    ws['!cols'] = [
+      { wch: 5 },
+      { wch: 12 },
+      { wch: 10 },
+      { wch: 40 },
+      { wch: 12 },
+    ];
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Movimientos');
+
+    const nombreArchivo = `movimientos_${desde}_${hasta}.xlsx`;
+    XLSX.writeFile(wb, nombreArchivo);
+  };
+
   if (cargando) {
     return <p className="muted">Cargando…</p>;
   }
@@ -105,11 +133,20 @@ export default function MovimientosView() {
   return (
     <section>
       <div className="toolbar">
-        <p className="muted toolbar-hint">
-          Gastos y traspasos registrados por ti.
-        </p>
-        <div className="total">
-          Total: <strong>{formatMoney(totalPeriodo)}</strong>
+        <div className="toolbar-left">
+          <p className="muted toolbar-hint">
+            Gastos y traspasos registrados por ti.
+          </p>
+        </div>
+        <div className="toolbar-left">
+          <button
+            type="button"
+            className="btn"
+            onClick={exportarExcel}
+            disabled={movimientosOrdenados.length === 0}
+          >
+            ⬇ Exportar Excel
+          </button>
         </div>
       </div>
 
