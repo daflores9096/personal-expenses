@@ -1096,6 +1096,11 @@ body {
   color: #b91c1c;
 }
 
+.badge.traspaso {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
 .badge.rol {
   text-transform: lowercase;
 }

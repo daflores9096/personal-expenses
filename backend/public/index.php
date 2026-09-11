@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Auth;
 use App\Response;
+use App\Controllers\MovimientoController;
+use App\Controllers\TraspasoController;
 use App\Controllers\AhorroMovimientoController;
 use App\Controllers\AhorroOrigenController;
 use App\Controllers\AuthController;
@@ -196,6 +198,35 @@ switch ($recurso) {
     case 'ahorros-movimientos':
         Auth::requireAuth();
         $controller = new AhorroMovimientoController();
+        if ($id === null) {
+            match ($method) {
+                'GET'  => $controller->index(),
+                'POST' => $controller->store(),
+                default => Response::error('Método no permitido', 405),
+            };
+        } else {
+            match ($method) {
+                'GET'    => $controller->show($id),
+                'PUT'    => $controller->update($id),
+                'DELETE' => $controller->destroy($id),
+                default  => Response::error('Método no permitido', 405),
+            };
+        }
+        break;
+
+    case 'movimientos':
+        Auth::requireAuth();
+        $controller = new MovimientoController();
+        if ($id === null && $method === 'GET') {
+            $controller->index();
+        } else {
+            Response::error('Ruta no encontrada', 404);
+        }
+        break;
+
+    case 'traspasos':
+        Auth::requireAuth();
+        $controller = new TraspasoController();
         if ($id === null) {
             match ($method) {
                 'GET'  => $controller->index(),

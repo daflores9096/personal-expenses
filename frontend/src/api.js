@@ -147,6 +147,17 @@ export const api = {
   eliminarAhorroMovimiento: (id) =>
     request(`/ahorros-movimientos/${id}`, { method: 'DELETE' }),
 
+  // Movimientos (gastos + traspasos del usuario actual)
+  listarMovimientos: () => request('/movimientos'),
+
+  // Traspasos
+  listarTraspasos: () => request('/traspasos'),
+  crearTraspaso: (traspaso) =>
+    request('/traspasos', { method: 'POST', body: JSON.stringify(traspaso) }),
+  actualizarTraspaso: (id, traspaso) =>
+    request(`/traspasos/${id}`, { method: 'PUT', body: JSON.stringify(traspaso) }),
+  eliminarTraspaso: (id) => request(`/traspasos/${id}`, { method: 'DELETE' }),
+
   // Respaldos (solo admin)
   descargarRespaldo: async () => {
     const token = tokenStore.get();

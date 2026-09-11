@@ -162,3 +162,20 @@ INSERT INTO ahorros_origenes (nombre, tipo) VALUES
     ('Otro digital', 'digital'),
     ('Otro físico', 'fisico')
 ON DUPLICATE KEY UPDATE nombre = VALUES(nombre);
+
+-- ----------------------------------------------------------
+-- Traspasos entre cuentas
+-- ----------------------------------------------------------
+CREATE TABLE IF NOT EXISTS traspasos (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    fecha      DATE NOT NULL,
+    detalle    VARCHAR(255) NOT NULL,
+    monto      DECIMAL(12,2) NOT NULL,
+    usuario_id INT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_traspasos_usuario
+        FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+        ON DELETE SET NULL ON UPDATE CASCADE,
+    KEY idx_traspasos_fecha (fecha),
+    KEY idx_traspasos_usuario (usuario_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -206,6 +206,64 @@ foreach ($origenesDefault as [$nombre, $tipo]) {
     $insertOrigen->execute([$nombre, $tipo]);
 }
 
+// Traspasos.
+$pdo->exec(
+    "CREATE TABLE IF NOT EXISTS traspasos (
+        id         INT AUTO_INCREMENT PRIMARY KEY,
+        fecha      DATE NOT NULL,
+        detalle    VARCHAR(255) NOT NULL,
+        monto      DECIMAL(12,2) NOT NULL,
+        usuario_id INT NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT fk_traspasos_usuario
+            FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+            ON DELETE SET NULL ON UPDATE CASCADE,
+        KEY idx_traspasos_fecha (fecha),
+        KEY idx_traspasos_usuario (usuario_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+);
+
+// Quitar columnas de cuenta origen/destino (instalaciones anteriores).
+$eliminarFk = static function (PDO $pdo, string $tabla, string $fk): void {
+    $check = $pdo->prepare(
+        "SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ?
+           AND CONSTRAINT_TYPE = 'FOREIGN KEY'"
+    );
+    $check->execute([$tabla, $fk]);
+    if ((int)$check->fetchColumn() > 0) {
+        $pdo->exec("ALTER TABLE `$tabla` DROP FOREIGN KEY `$fk`");
+        fwrite(STDOUT, "[migrate] FK $tabla.$fk eliminada.\n");
+    }
+};
+
+$eliminarColumna = static function (PDO $pdo, string $tabla, string $columna): void {
+    $check = $pdo->prepare(
+        "SELECT COUNT(*) FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?"
+    );
+    $check->execute([$tabla, $columna]);
+    if ((int)$check->fetchColumn() > 0) {
+        $pdo->exec("ALTER TABLE `$tabla` DROP COLUMN `$columna`");
+        fwrite(STDOUT, "[migrate] Columna $tabla.$columna eliminada.\n");
+    }
+};
+
+$eliminarFk($pdo, 'traspasos', 'fk_traspasos_cuenta_origen');
+$eliminarFk($pdo, 'traspasos', 'fk_traspasos_cuenta_destino');
+$eliminarColumna($pdo, 'traspasos', 'cuenta_origen_id');
+$eliminarColumna($pdo, 'traspasos', 'cuenta_destino_id');
+
+$tablaCuentas = $pdo->prepare(
+    "SELECT COUNT(*) FROM information_schema.TABLES
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'cuentas'"
+);
+$tablaCuentas->execute();
+if ((int)$tablaCuentas->fetchColumn() > 0) {
+    $pdo->exec('DROP TABLE cuentas');
+    fwrite(STDOUT, "[migrate] Tabla cuentas eliminada.\n");
+}
+
 // Usuario admin inicial.
 $stmt = $pdo->prepare('SELECT id FROM usuarios WHERE username = ?');
 $stmt->execute([$adminUser]);
