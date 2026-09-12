@@ -9,6 +9,7 @@ import Paginacion from './Paginacion.jsx';
 export default function MovimientosView() {
   const { desde, hasta } = usePeriodo();
   const [movimientos, setMovimientos] = useState([]);
+  const [ingresos, setIngresos] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
 
@@ -21,7 +22,9 @@ export default function MovimientosView() {
   const cargar = async () => {
     setCargando(true);
     try {
-      setMovimientos(await api.listarMovimientos());
+      const [m, i] = await Promise.all([api.listarMovimientos(), api.listarIngresos()]);
+      setMovimientos(m);
+      setIngresos(i);
       setError(null);
     } catch (e) {
       setError(e.message);
@@ -94,10 +97,22 @@ export default function MovimientosView() {
     return movimientosOrdenados.slice(inicio, inicio + filasPorPagina);
   }, [movimientosOrdenados, paginaActual, filasPorPagina]);
 
-  const totalPeriodo = useMemo(
+  const totalMovimientos = useMemo(
     () => movimientosPeriodo.reduce((acc, m) => acc + Number(m.monto), 0),
     [movimientosPeriodo]
   );
+
+  const ingresosPeriodo = useMemo(
+    () => ingresos.filter((i) => enRango(i.fecha, desde, hasta)),
+    [ingresos, desde, hasta]
+  );
+
+  const totalIngresos = useMemo(
+    () => ingresosPeriodo.reduce((acc, i) => acc + Number(i.monto), 0),
+    [ingresosPeriodo]
+  );
+
+  const restante = totalIngresos - totalMovimientos;
 
   const exportarExcel = () => {
     if (movimientosOrdenados.length === 0) return;
@@ -109,6 +124,12 @@ export default function MovimientosView() {
       Tipo: m.tipo === 'gasto' ? 'Gasto' : 'Traspaso',
       Monto: Number(m.monto),
     }));
+
+    const totalExportado = filas.reduce((acc, f) => acc + Number(f.Monto), 0);
+    const restanteExportado = totalIngresos - totalExportado;
+
+    filas.push({ 'N°': '', Fecha: '', 'Detalle / Título': 'TOTAL', Tipo: '', Monto: Number(totalExportado.toFixed(2)) });
+    filas.push({ 'N°': '', Fecha: '', 'Detalle / Título': 'Restante', Tipo: '', Monto: Number(restanteExportado.toFixed(2)) });
 
     const ws = XLSX.utils.json_to_sheet(filas);
     ws['!cols'] = [
@@ -153,6 +174,25 @@ export default function MovimientosView() {
       <PeriodoIndicador />
 
       {error && <div className="alert error">{error}</div>}
+
+      <div className="dash-grid">
+        <div className="card dash-card dash-destacada">
+          <h3 className="dash-card-titulo">📋 Total de movimientos</h3>
+          <div className="dash-numero amber">{formatMoney(totalMovimientos)}</div>
+          <p className="muted">Suma de gastos y traspasos en el período seleccionado.</p>
+        </div>
+
+        <div className="card dash-card dash-saldo">
+          <h3 className="dash-card-titulo">💰 Restante</h3>
+          <div className={`dash-numero ${restante >= 0 ? 'green' : 'red'}`}>
+            {formatMoney(restante)}
+          </div>
+          <p className="muted">
+            Ingresos: {formatMoney(totalIngresos)} · Movimientos:{' '}
+            {formatMoney(totalMovimientos)}
+          </p>
+        </div>
+      </div>
 
       <div className="tabla-wrap">
         <div className="lista-filtros-bar">
