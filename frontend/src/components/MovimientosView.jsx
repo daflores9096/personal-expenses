@@ -1,12 +1,14 @@
 import * as XLSX from 'xlsx';
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api.js';
+import { useAuth } from '../auth.jsx';
 import { usePeriodo } from '../periodo.jsx';
 import { enRango, formatFecha, formatMoney } from '../utils.js';
 import PeriodoIndicador from './PeriodoIndicador.jsx';
 import Paginacion from './Paginacion.jsx';
 
 export default function MovimientosView() {
+  const { usuario } = useAuth();
   const { desde, hasta } = usePeriodo();
   const [movimientos, setMovimientos] = useState([]);
   const [ingresos, setIngresos] = useState([]);
@@ -102,14 +104,17 @@ export default function MovimientosView() {
     [movimientosPeriodo]
   );
 
-  const ingresosPeriodo = useMemo(
-    () => ingresos.filter((i) => enRango(i.fecha, desde, hasta)),
-    [ingresos, desde, hasta]
-  );
-
+  // Solo ingresos del usuario logueado dentro del período seleccionado.
   const totalIngresos = useMemo(
-    () => ingresosPeriodo.reduce((acc, i) => acc + Number(i.monto), 0),
-    [ingresosPeriodo]
+    () =>
+      ingresos
+        .filter(
+          (i) =>
+            Number(i.usuario_id) === Number(usuario?.id) &&
+            enRango(i.fecha, desde, hasta)
+        )
+        .reduce((acc, i) => acc + Number(i.monto), 0),
+    [ingresos, usuario?.id, desde, hasta]
   );
 
   const restante = totalIngresos - totalMovimientos;
@@ -125,11 +130,20 @@ export default function MovimientosView() {
       Monto: Number(m.monto),
     }));
 
-    const totalExportado = filas.reduce((acc, f) => acc + Number(f.Monto), 0);
-    const restanteExportado = totalIngresos - totalExportado;
-
-    filas.push({ 'N°': '', Fecha: '', 'Detalle / Título': 'TOTAL', Tipo: '', Monto: Number(totalExportado.toFixed(2)) });
-    filas.push({ 'N°': '', Fecha: '', 'Detalle / Título': 'Restante', Tipo: '', Monto: Number(restanteExportado.toFixed(2)) });
+    filas.push({
+      'N°': '',
+      Fecha: '',
+      'Detalle / Título': 'TOTAL',
+      Tipo: '',
+      Monto: Number(totalMovimientos.toFixed(2)),
+    });
+    filas.push({
+      'N°': '',
+      Fecha: '',
+      'Detalle / Título': 'Restante',
+      Tipo: '',
+      Monto: Number(restante.toFixed(2)),
+    });
 
     const ws = XLSX.utils.json_to_sheet(filas);
     ws['!cols'] = [
@@ -188,7 +202,7 @@ export default function MovimientosView() {
             {formatMoney(restante)}
           </div>
           <p className="muted">
-            Ingresos: {formatMoney(totalIngresos)} · Movimientos:{' '}
+            Ingresos del período: {formatMoney(totalIngresos)} · Movimientos:{' '}
             {formatMoney(totalMovimientos)}
           </p>
         </div>
