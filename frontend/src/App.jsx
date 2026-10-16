@@ -15,10 +15,12 @@ import AhorrosView from './components/AhorrosView.jsx';
 import AhorrosOrigenesView from './components/AhorrosOrigenesView.jsx';
 import TraspasosView from './components/TraspasosView.jsx';
 import MovimientosView from './components/MovimientosView.jsx';
+import HistorialGastosView from './components/HistorialGastosView.jsx';
 
 const TITULOS = {
   inicio: 'Inicio',
   gastos: 'Gastos',
+  'historial-gastos': 'Historial Gastos',
   ingresos: 'Ingresos',
   ahorros: 'Ahorros',
   traspasos: 'Traspasos',
@@ -94,7 +96,12 @@ export default function App() {
     !esAdmin && SECCIONES_ADMIN.includes(seccion) ? 'inicio' : seccion;
 
   const renderContenido = () => {
-    if (cargandoDatos && (seccionEfectiva === 'gastos' || seccionEfectiva === 'categorias')) {
+    if (
+      cargandoDatos &&
+      (seccionEfectiva === 'gastos' ||
+        seccionEfectiva === 'historial-gastos' ||
+        seccionEfectiva === 'categorias')
+    ) {
       return <p className="muted">Cargando…</p>;
     }
     switch (seccionEfectiva) {
@@ -124,6 +131,8 @@ export default function App() {
         return <UsuariosView />;
       case 'respaldos':
         return <RespaldosView />;
+      case 'historial-gastos':
+        return <HistorialGastosView gastos={gastos} categorias={categorias} />;
       case 'gastos':
       default:
         return (

@@ -13,6 +13,7 @@ const MENU = [
   { id: 'categorias', label: 'Categorías', icon: '🏷️', adminOnly: true },
   { id: 'usuarios', label: 'Usuarios', icon: '👥', adminOnly: true },
   { id: 'respaldos', label: 'Respaldos', icon: '💾', adminOnly: true },
+  { id: 'historial-gastos', label: 'Historial Gastos', icon: '📜', adminOnly: false },
 ];
 
 export default function Sidebar({ activo, onSelect, abierto, onCerrar }) {
