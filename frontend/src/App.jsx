@@ -16,6 +16,7 @@ import AhorrosOrigenesView from './components/AhorrosOrigenesView.jsx';
 import TraspasosView from './components/TraspasosView.jsx';
 import MovimientosView from './components/MovimientosView.jsx';
 import HistorialGastosView from './components/HistorialGastosView.jsx';
+import ReportesView from './components/ReportesView.jsx';
 
 const TITULOS = {
   inicio: 'Inicio',
@@ -25,6 +26,7 @@ const TITULOS = {
   ahorros: 'Ahorros',
   traspasos: 'Traspasos',
   movimientos: 'Movimientos',
+  reportes: 'Reportes',
   'ahorros-origenes': 'Orígenes de ahorro',
   'gastos-fijos': 'Gastos Fijos',
   categorias: 'Categorías',
@@ -123,6 +125,8 @@ export default function App() {
         return <TraspasosView />;
       case 'movimientos':
         return <MovimientosView />;
+      case 'reportes':
+        return <ReportesView />;
       case 'ahorros-origenes':
         return <AhorrosOrigenesView />;
       case 'gastos-fijos':

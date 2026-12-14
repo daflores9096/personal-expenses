@@ -8,6 +8,7 @@ const MENU = [
   { id: 'ahorros', label: 'Ahorros', icon: '💰', adminOnly: false },
   { id: 'traspasos', label: 'Traspasos', icon: '🔄', adminOnly: false },
   { id: 'movimientos', label: 'Movimientos', icon: '📋', adminOnly: false },
+  { id: 'reportes', label: 'Reportes', icon: '📊', adminOnly: false },
   { id: 'ahorros-origenes', label: 'Orígenes ahorro', icon: '🏦', adminOnly: true },
   { id: 'gastos-fijos', label: 'Gastos Fijos', icon: '📌', adminOnly: true },
   { id: 'categorias', label: 'Categorías', icon: '🏷️', adminOnly: true },

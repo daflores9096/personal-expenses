@@ -8,7 +8,7 @@ import PeriodoIndicador from './PeriodoIndicador.jsx';
 import Paginacion from './Paginacion.jsx';
 
 export default function MovimientosView() {
-  const { usuario } = useAuth();
+  const { usuario, esAdmin } = useAuth();
   const { desde, hasta } = usePeriodo();
   const [movimientos, setMovimientos] = useState([]);
   const [ingresos, setIngresos] = useState([]);
@@ -48,7 +48,7 @@ export default function MovimientosView() {
       setOrdenDir((d) => (d === 'asc' ? 'desc' : 'asc'));
     } else {
       setOrdenCampo(campo);
-      setOrdenDir(campo === 'detalle' ? 'asc' : 'desc');
+      setOrdenDir(campo === 'detalle' || campo === 'usuario' ? 'asc' : 'desc');
     }
   };
 
@@ -66,7 +66,7 @@ export default function MovimientosView() {
     const termino = busqueda.trim().toLowerCase();
     if (!termino) return movimientosPeriodo;
     return movimientosPeriodo.filter((m) =>
-      [m.detalle, m.monto, m.fecha]
+      [m.detalle, m.monto, m.fecha, m.usuario_nombre, m.tipo === 'gasto' ? 'gasto' : 'traspaso']
         .filter(Boolean)
         .join(' ')
         .toLowerCase()
@@ -82,6 +82,10 @@ export default function MovimientosView() {
         cmp = a.detalle.localeCompare(b.detalle, 'es', { sensitivity: 'base' });
       } else if (ordenCampo === 'monto') {
         cmp = Number(a.monto) - Number(b.monto);
+      } else if (ordenCampo === 'usuario') {
+        cmp = (a.usuario_nombre || '').localeCompare(b.usuario_nombre || '', 'es', {
+          sensitivity: 'base',
+        });
       } else {
         cmp = a.fecha.localeCompare(b.fecha);
       }
@@ -104,17 +108,17 @@ export default function MovimientosView() {
     [movimientosPeriodo]
   );
 
-  // Solo ingresos del usuario logueado dentro del período seleccionado.
+  // Usuario: solo sus ingresos del período. Admin: todos los ingresos del período.
   const totalIngresos = useMemo(
     () =>
       ingresos
-        .filter(
-          (i) =>
-            Number(i.usuario_id) === Number(usuario?.id) &&
-            enRango(i.fecha, desde, hasta)
-        )
+        .filter((i) => {
+          if (!enRango(i.fecha, desde, hasta)) return false;
+          if (esAdmin) return true;
+          return Number(i.usuario_id) === Number(usuario?.id);
+        })
         .reduce((acc, i) => acc + Number(i.monto), 0),
-    [ingresos, usuario?.id, desde, hasta]
+    [ingresos, usuario?.id, desde, hasta, esAdmin]
   );
 
   const restante = totalIngresos - totalMovimientos;
@@ -122,37 +126,44 @@ export default function MovimientosView() {
   const exportarExcel = () => {
     if (movimientosOrdenados.length === 0) return;
 
-    const filas = movimientosOrdenados.map((m, i) => ({
-      'N°': i + 1,
-      Fecha: m.fecha,
-      'Detalle / Título': m.detalle,
-      Tipo: m.tipo === 'gasto' ? 'Gasto' : 'Traspaso',
-      Monto: Number(m.monto),
-    }));
+    const filas = movimientosOrdenados.map((m, i) => {
+      const fila = {
+        'N°': i + 1,
+        Fecha: m.fecha,
+        'Detalle / Título': m.detalle,
+        Tipo: m.tipo === 'gasto' ? 'Gasto' : 'Traspaso',
+        Monto: Number(m.monto),
+      };
+      if (esAdmin) {
+        fila['Registrado por'] = m.usuario_nombre || '';
+      }
+      return fila;
+    });
 
-    filas.push({
+    const filaTotal = {
       'N°': '',
       Fecha: '',
       'Detalle / Título': 'TOTAL',
       Tipo: '',
       Monto: Number(totalMovimientos.toFixed(2)),
-    });
-    filas.push({
+    };
+    const filaRestante = {
       'N°': '',
       Fecha: '',
       'Detalle / Título': 'Restante',
       Tipo: '',
       Monto: Number(restante.toFixed(2)),
-    });
+    };
+    if (esAdmin) {
+      filaTotal['Registrado por'] = '';
+      filaRestante['Registrado por'] = '';
+    }
+    filas.push(filaTotal, filaRestante);
 
     const ws = XLSX.utils.json_to_sheet(filas);
-    ws['!cols'] = [
-      { wch: 5 },
-      { wch: 12 },
-      { wch: 40 },
-      { wch: 10 },
-      { wch: 12 },
-    ];
+    ws['!cols'] = esAdmin
+      ? [{ wch: 5 }, { wch: 12 }, { wch: 40 }, { wch: 10 }, { wch: 12 }, { wch: 16 }]
+      : [{ wch: 5 }, { wch: 12 }, { wch: 40 }, { wch: 10 }, { wch: 12 }];
 
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Movimientos');
@@ -170,7 +181,9 @@ export default function MovimientosView() {
       <div className="toolbar">
         <div className="toolbar-left">
           <p className="muted toolbar-hint">
-            Gastos y traspasos registrados por ti.
+            {esAdmin
+              ? 'Historial de gastos y traspasos de todos los usuarios.'
+              : 'Gastos y traspasos registrados por ti.'}
           </p>
         </div>
         <div className="toolbar-left">
@@ -213,7 +226,9 @@ export default function MovimientosView() {
           <p className="lista-filtros-titulo">Buscar y filtrar</p>
           <div className="lista-filtros-controles">
             <label className="filtro-campo filtro-campo-buscador">
-              <span className="filtro-campo-label">Buscar por detalle o título</span>
+              <span className="filtro-campo-label">
+                {esAdmin ? 'Buscar por detalle, título o usuario' : 'Buscar por detalle o título'}
+              </span>
               <input
                 type="search"
                 className="filtro"
@@ -241,7 +256,9 @@ export default function MovimientosView() {
         {movimientosFiltrados.length === 0 ? (
           <p className="lista-vacia muted">
             {movimientos.length === 0
-              ? 'No tienes movimientos registrados todavía.'
+              ? esAdmin
+                ? 'No hay movimientos registrados todavía.'
+                : 'No tienes movimientos registrados todavía.'
               : 'No hay movimientos que coincidan con los filtros.'}
           </p>
         ) : (
@@ -259,6 +276,17 @@ export default function MovimientosView() {
                   </button>
                 </th>
                 <th>Tipo</th>
+                {esAdmin && (
+                  <th>
+                    <button
+                      type="button"
+                      className="th-sort"
+                      onClick={() => alternarOrden('usuario')}
+                    >
+                      Registrado por <span className="th-sort-icon">{iconoOrden('usuario')}</span>
+                    </button>
+                  </th>
+                )}
                 <th>
                   <button type="button" className="th-sort" onClick={() => alternarOrden('monto')}>
                     Monto <span className="th-sort-icon">{iconoOrden('monto')}</span>
@@ -276,6 +304,9 @@ export default function MovimientosView() {
                       {m.tipo === 'gasto' ? 'Gasto' : 'Traspaso'}
                     </span>
                   </td>
+                  {esAdmin && (
+                    <td>{m.usuario_nombre || <span className="muted">—</span>}</td>
+                  )}
                   <td className="right">{formatMoney(m.monto)}</td>
                 </tr>
               ))}

@@ -147,7 +147,7 @@ export const api = {
   eliminarAhorroMovimiento: (id) =>
     request(`/ahorros-movimientos/${id}`, { method: 'DELETE' }),
 
-  // Movimientos (gastos + traspasos del usuario actual)
+  // Movimientos (usuario: propios; admin: historial completo)
   listarMovimientos: () => request('/movimientos'),
 
   // Traspasos

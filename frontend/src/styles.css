@@ -1158,6 +1158,28 @@ body {
   align-items: start;
 }
 
+.reportes-seccion-titulo {
+  margin: 1.75rem 0 0.25rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.reportes-seccion-titulo:first-child {
+  margin-top: 0;
+}
+
+.reportes .tabla-wrap {
+  margin-top: 1rem;
+}
+
+.reportes .tabla tfoot td {
+  border-top: 2px solid var(--border);
+  background: #f8fafc;
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
+}
+
 .dash-card {
   margin-bottom: 0;
 }
